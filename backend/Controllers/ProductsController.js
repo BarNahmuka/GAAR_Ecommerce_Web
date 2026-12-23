@@ -75,6 +75,9 @@ exports.updateProduct = catchAsync(async (req, res, next) => {
 
 exports.deleteProduct = catchAsync(async (req, res, next) => {
     const { title } = req.query; 
+    if (typeof title !== 'string' || !title) {
+      return next(new AppError('Product title is required', 400));
+    }
     const result = await Product.deleteMany({ title });
   
     if(!result) {

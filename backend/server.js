@@ -1,4 +1,10 @@
 require('dotenv').config({ path: './config.env' });
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is missing. Add it to config.env');
+  process.exit(1);
+}
+
 const express = require('express');
 const app = express();
 const userRoutes = require('./Routes/userRoutes');

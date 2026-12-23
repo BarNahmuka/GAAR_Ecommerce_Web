@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../Utills/api';
 import '../CssStyling/MyOrders.css'; 
 import {showAlert} from '../Utills/showAlert';
 
@@ -11,7 +11,7 @@ function MyOrders() {
         const fetchUserOrders = async () => {
             if (userId) {
                 try {
-                    const response = await axios.get(`http://localhost:5001/api/users/${userId}/myOrders`);  
+                    const response = await api.get(`/users/${userId}/myOrders`);  
                     if (response.status === 200) {
                         const data = response.data;
                         if (data && Array.isArray(data.orders)) {

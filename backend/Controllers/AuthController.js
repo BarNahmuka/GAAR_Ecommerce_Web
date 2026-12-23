@@ -2,18 +2,15 @@ const User = require('../Models/userModal');
 const catchAsync = require('../../src/Utills/catchAsync');
 const AppError = require('../../src/Utills/appError');
 const Email = require('../../src/Utills/email');
-const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const bcrypt = require('bcrypt');
-
-const signToken = id => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN
-  });
-};
+const { signToken } = require('../Middleware/auth');
 
 exports.forgotPassword = catchAsync(async (req, res, next) => {
-  const user = await User.findOne({ email: req.body.email });
+  const { email } = req.body;
+  if (typeof email !== 'string') {
+    return next(new AppError('Email is required', 400));
+  }
+  const user = await User.findOne({ email });
 
   if (!user) {
     return next(new AppError('There is no user with this email address', 404));
@@ -22,7 +19,9 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
   const resetToken = user.createPasswordResetToken();
   await user.save({ validateBeforeSave: false });
 
-  const resetURL = `${req.protocol}://${req.get('host') === 'localhost:5000' ? 'localhost:3000' : req.get('host')}/resetPassword/${resetToken}`;
+  // Built from configuration, not from the Host header that the client controls.
+  const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+  const resetURL = `${clientUrl}/resetPassword/${resetToken}`;
 
   try {
     await new Email(user, resetURL).sendPasswordReset();
@@ -44,6 +43,10 @@ exports.forgotPassword = catchAsync(async (req, res, next) => {
 
 exports.resetPassword = catchAsync(async (req, res, next) => {
   const { password, passwordConfirm } = req.body;
+
+  if (typeof password !== 'string' || !password) {
+    return next(new AppError('Password is required', 400));
+  }
 
   if (password !== passwordConfirm) {
     return next(new AppError('Passwords do not match!', 400));

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import * as FaIcons from "react-icons/fa";
 import { SidebarDataLoggedIn } from "./SidebarData";
+import api from '../Utills/api';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '../Bootstrap/headers.css';
 
@@ -13,15 +14,8 @@ function Navbar() {
     useEffect(() => {
         const userId = localStorage.getItem('userId');
         if (userId) {
-            fetch(`http://localhost:5001/api/users/${userId}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
-                }
-            })
-            .then(response => response.json())
-            .then(data => setUserName(data.data.user.userName))
+            api.get(`/users/${userId}`)
+            .then(response => setUserName(response.data.data.user.userName))
             .catch(error => console.error('Fetch error:', error));
         }
     }, [isLoggedIn]);

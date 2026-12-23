@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../Utills/api';
 import CustomDialog from '../Components/CustomDialog'; 
 import '../CssStyling/Cart.css';
 import { showAlert } from '../Utills/showAlert';
@@ -14,9 +14,8 @@ function Cart() {
         const fetchUserCart = async () => {
             if (userId) {
                 try {
-                    const response = await fetch(`http://localhost:5001/api/users/${userId}/cart`);
-                    const data = await response.json();
-                    setCartItems(data.cart || []);
+                    const response = await api.get(`/users/${userId}/cart`);
+                    setCartItems(response.data.cart || []);
                 } catch (error) {
                     console.error('Fetch error:', error);
                 }
@@ -45,7 +44,7 @@ function Cart() {
       const updatedQuantity = item.quantity + 1;
   
       try {
-          const response = await axios.patch(`http://localhost:5001/api/users/${userId}/cart/update`, {
+          const response = await api.patch(`/users/${userId}/cart/update`, {
               itemId: itemId,
               updatedQuantity
           });
@@ -64,7 +63,7 @@ function Cart() {
             const updatedQuantity = item.quantity - 1;
 
             try {
-              const response = await axios.patch(`http://localhost:5001/api/users/${userId}/cart/update`, {
+              const response = await api.patch(`/users/${userId}/cart/update`, {
                     itemId: itemId,
                     updatedQuantity
                 });
@@ -83,12 +82,7 @@ function Cart() {
         if (!isConfirmed) return;
 
         try {
-            await fetch(`http://localhost:5001/api/users/${userId}/cart/${itemId}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            });
+            await api.delete(`/users/${userId}/cart/${itemId}`);
 
             const updatedCart = cartItems.filter(item => item._id !== itemId);
             setCartItems(updatedCart);

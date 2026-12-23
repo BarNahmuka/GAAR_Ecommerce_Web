@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../Utills/api';
 import '../CssStyling/ProductDetail.css';
 import {showAlert} from '../Utills/showAlert';
 import RecommendedByCategory from '../Components/RecommendedByCategory'; 
@@ -17,7 +17,7 @@ function ProductDetail() {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const response = await axios.get(`http://localhost:5001/api/products/${productId}`);
+        const response = await api.get(`/products/${productId}`);
         if (response.status === 200) {
           const data = response.data;
           const imagesArray = Array.isArray(data.images) ? data.images : [data.images];
@@ -46,15 +46,7 @@ function ProductDetail() {
     if (!userId || !product) return;
 
     try {
-      const response = await axios.patch(`http://localhost:5001/api/users/${userId}`, {
-        $push: {
-          myCart: {
-            product_title: product.title,
-            product_price: product.price,
-            product_images: product.images
-          }
-        }
-      });
+      const response = await api.post(`/users/${userId}/cart`, { productId });
 
       if (response.status === 200) {
         showAlert('success','Product added to cart!');
@@ -76,7 +68,7 @@ function ProductDetail() {
     if (!isConfirmed) return;
 
     try {
-      const response = await axios.delete(`http://localhost:5001/api/products`, {
+      const response = await api.delete('/products', {
         params: { title: product.title }
       });
 

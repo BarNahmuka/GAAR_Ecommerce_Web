@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Input from '../Components/Input'; 
 import '../CssStyling/New.css';
 import {showAlert} from '../Utills/showAlert';
+import api from '../Utills/api';
 
 function UserDetails() {
   const navigate = useNavigate();
@@ -19,16 +20,8 @@ function UserDetails() {
     const fetchUser = async () => {
       if (userId) {
         try {
-          const response = await fetch(`http://localhost:5001/api/users/${userId}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${localStorage.getItem('token')}`
-            }
-          });
-
-          const data = await response.json();
-          setUser(data.data.user);
+          const response = await api.get(`/users/${userId}`);
+          setUser(response.data.data.user);
         } catch (error) {
           showAlert('error','Fetch error:', error);
         }
@@ -43,13 +36,7 @@ function UserDetails() {
     if (!isConfirmed) return;
 
     try {
-        await fetch(`http://localhost:5001/api/users/${userId}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
-      });
+      await api.delete(`/users/${userId}`);
       showAlert('success','Account deleted successfully.');
       localStorage.clear();
       navigate('/login');
@@ -72,14 +59,16 @@ function UserDetails() {
     if (!userId) return;
 
     try {
-        await fetch(`http://localhost:5001/api/users/${userId}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify(user)
+      const { userName, email, password } = user;
+      const response = await api.patch(`/users/${userId}`, {
+        userName,
+        email,
+        password: password || undefined
       });
+      // A new password cancels the old token.
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+      }
 
       showAlert('success','Account updated successfully.');
       navigate('/products');
@@ -107,6 +96,7 @@ function UserDetails() {
               name="password"
               type={showPassword ? 'text' : 'password'}
               className="input passwordInput"
+              placeholder="Leave empty to keep the current password"
               value={user.password || ''}
               onChange={handleChange}
             />

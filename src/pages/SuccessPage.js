@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../Utills/api';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import '../CssStyling/SuccessPage.css';  
 import { showAlert } from '../Utills/showAlert';
@@ -31,15 +31,10 @@ const SuccessPage = () => {
           totalPurchase
         });
 
-        console.log('Sending data to server:', { address, phoneNumber, totalPurchase });
-
-        const response = await axios.post(`http://localhost:5001/api/users/createOrder/${userId}`, {
+        const response = await api.post(`/users/createOrder/${userId}`, {
           address,
-          phoneNumber,
-          totalPurchase
+          phoneNumber
         });
-
-        console.log('Server response:', response);
 
         if (response.status === 200) {
           showAlert('success', 'The order was successfully placed!');

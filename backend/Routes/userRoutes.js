@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const UserController = require('../Controllers/UserController');
 const AuthController = require('../Controllers/AuthController');
+const { protect, restrictToSelf } = require('../Middleware/auth');
 
 router
   .route('/forgotPassword')
@@ -21,6 +22,7 @@ router
 
 router
   .route('/users/:id') 
+  .all(protect, restrictToSelf('id'))
   .get(UserController.getUser)
   .patch(UserController.updateUser)
   .delete(UserController.deleteUser);

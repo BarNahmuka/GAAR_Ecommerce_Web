@@ -1,27 +1,28 @@
 const express = require('express');
 const router = express.Router();
 const CartController = require('../Controllers/CartController');
-const OrderController = require('../Controllers/OrderController');
+const { protect, restrictToSelf } = require('../Middleware/auth');
 
 router 
   .route('/successPayments/:userId')
-  .get(CartController.getSuccessPayment)
+  .get(protect, restrictToSelf('userId'), CartController.getSuccessPayment)
 
 router
   .route('/checkout-session/:userId')
-  .get(CartController.getCheckoutSession);
+  .get(protect, restrictToSelf('userId'), CartController.getCheckoutSession);
 
 router
   .route('/:id/cart')
-  .get(CartController.getCart);
-
-router
-  .route('/:id/cart/:itemId')
-  .delete(CartController.deleteProductFromCart);
+  .all(protect, restrictToSelf('id'))
+  .get(CartController.getCart)
+  .post(CartController.addProductToCart);
 
 router
   .route('/:userId/cart/update')
-  .patch(CartController.updateProductQuantity); 
+  .patch(protect, restrictToSelf('userId'), CartController.updateProductQuantity); 
 
+router
+  .route('/:id/cart/:itemId')
+  .delete(protect, restrictToSelf('id'), CartController.deleteProductFromCart);
 
 module.exports = router;

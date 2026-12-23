@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const dataSchema = new mongoose.Schema({
   userName: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  password: { type: String, required: true, select: false },
+  role: { type: String, enum: ['user', 'admin'], default: 'user' },
   passwordConfirm: { 
     type: String, 
     required: [true, 'Please confirm your password'],
@@ -17,8 +18,8 @@ const dataSchema = new mongoose.Schema({
     }
   },
   passwordChangedAt: Date,
-  passwordResetToken: String,
-  passwordResetExpires: Date,
+  passwordResetToken: { type: String, select: false },
+  passwordResetExpires: { type: Date, select: false },
   myCart: [
     {
       product_title: { type: String, required: true },
@@ -27,6 +28,17 @@ const dataSchema = new mongoose.Schema({
       quantity: { type: Number, default: 1 }
     }
   ]
+});
+
+// Never send password data to the client.
+dataSchema.set('toJSON', {
+  transform: (doc, ret) => {
+    delete ret.password;
+    delete ret.passwordConfirm;
+    delete ret.passwordResetToken;
+    delete ret.passwordResetExpires;
+    return ret;
+  }
 });
 
 dataSchema.pre('save', async function(next) {

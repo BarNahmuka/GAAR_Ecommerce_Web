@@ -1,5 +1,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const mongoose = require('mongoose');
 const User = require('../Models/userModal');
+const Product = require('../Models/productModal');
 const catchAsync = require('../../src/Utills/catchAsync'); 
 const AppError = require('../../src/Utills/appError'); 
 
@@ -28,28 +30,16 @@ exports.getCheckoutSession = catchAsync(async(req, res, next) => {
       customer_email: user.email,
       client_reference_id: req.params.userId,
     });
-    console.log('Stripe session created:', session);
-  
+
     res.status(200).json({
       status: 'success',
       session
     });
-    next();
   });
   
-exports.getSuccessPayment = catchAsync((req, res, next) => {
-  const { userId } = req.params;
-  const { address, phoneNumber, total_purchase } = req.query;
-
-  console.log(`User ID: ${userId}`);
-  console.log(`Address: ${address}`);
-  console.log(`Phone Number: ${phoneNumber}`);
-  console.log(`Total Purchase: ${total_purchase}`);
-
+exports.getSuccessPayment = (req, res) => {
   res.status(200).send('Payment was successful. Thank you for your purchase!');
-
-  next();
-});
+};
 
 exports.getCart = catchAsync(async (req, res, next) => {
     const user = await User.findById(req.params.id);
@@ -60,7 +50,32 @@ exports.getCart = catchAsync(async (req, res, next) => {
     res.status(200).json({ cart: user.myCart });
 });
 
-exports.deleteProductFromCart = catchAsync(async (req, res) => {
+// The client sends only a product id; title and price come from the database.
+exports.addProductToCart = catchAsync(async (req, res, next) => {
+    const { productId } = req.body;
+    if (typeof productId !== 'string' || !mongoose.isValidObjectId(productId)) {
+      return next(new AppError('Invalid product id', 400));
+    }
+
+    const product = await Product.findById(productId);
+    if (!product) {
+      return next(new AppError('Product not found', 404));
+    }
+
+    const user = await User.findByIdAndUpdate(req.params.id, {
+      $push: {
+        myCart: {
+          product_title: product.title,
+          product_price: product.price,
+          product_images: product.images
+        }
+      }
+    }, { new: true });
+
+    res.status(200).json({ status: 'success', cart: user.myCart });
+});
+
+exports.deleteProductFromCart = catchAsync(async (req, res, next) => {
     const { id, itemId } = req.params;
     const user = await User.findById(id);
 
@@ -68,7 +83,6 @@ exports.deleteProductFromCart = catchAsync(async (req, res) => {
       return next(new AppError('User not found', 404));
     }
  
-    console.log('Before update:', user.myCart);
     user.myCart = user.myCart.filter(item => item._id.toString() !== itemId);
 
     await user.save({ validateBeforeSave: false });
@@ -79,6 +93,10 @@ exports.deleteProductFromCart = catchAsync(async (req, res) => {
 exports.updateProductQuantity = catchAsync(async (req, res, next) => {
   const userId = req.params.userId;
   const { itemId, updatedQuantity } = req.body;
+  if (!Number.isInteger(updatedQuantity) || updatedQuantity < 1) {
+    return next(new AppError('Quantity must be a positive whole number', 400));
+  }
+
   const user = await User.findById(userId);
 
   if (!user) {

@@ -2,7 +2,7 @@ import { React, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Input from '../Components/Input'; 
 import "../CssStyling/New.css";
-import axios from 'axios';
+import api from '../Utills/api';
 import {showAlert} from '../Utills/showAlert';
 
 const New = () => {
@@ -27,11 +27,7 @@ const New = () => {
     event.preventDefault();
    
     try {
-      const response = await axios.post('http://localhost:5001/api/products', product, {
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
+      const response = await api.post('/products', product);
       if (response.status === 201) {
         showAlert('success','Product added to DB!');
         navigate('/products');

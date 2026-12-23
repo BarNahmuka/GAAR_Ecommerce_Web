@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 //import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../Utills/api';
 import './ComponentsStyling/CustomDialog.css';
 import { showAlert } from '../Utills/showAlert';
 import { loadStripe } from '@stripe/stripe-js';
@@ -24,7 +24,7 @@ function CustomDialog({ cart, show, onClose, total, userId }) {
         total_purchase: total
       }).toString();
 
-      const response = await axios.get(`http://localhost:5001/api/users/checkout-session/${userId}?${queryParams}`);
+      const response = await api.get(`/users/checkout-session/${userId}?${queryParams}`);
       const sessionId = response.data.session.id;
       const { error } = await stripe.redirectToCheckout({ sessionId });
 

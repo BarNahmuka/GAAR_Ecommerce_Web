@@ -22,3 +22,25 @@ MyOrders: Shows the user’s order history. <br />
 ProductsByCategory: Displays products filtered by category. <br />
 Navbar, Footer, and Sidebar: Navigation elements. <br />
 
+## Authentication and Permissions
+
+Login returns a signed JWT, and the client sends it in the `Authorization: Bearer` header. <br />
+The server verifies the token on every private route (`backend/Middleware/auth.js`). <br />
+Users can only access their own details, cart and orders. <br />
+Only users with the `admin` role can add, edit, delete or import products. The role is set in the database (`role: "admin"`). <br />
+
+## Setup
+
+Create a `config.env` file in the project root. It is ignored by Git: <br />
+
+```
+MONGO_URI=
+JWT_SECRET=
+JWT_EXPIRES_IN=1h
+STRIPE_SECRET_KEY=
+EMAIL_USERNAME=
+EMAIL_PASSWORD=
+CLIENT_URL=http://localhost:3000
+```
+
+Then run `npm install` and `npm run dev`. <br />

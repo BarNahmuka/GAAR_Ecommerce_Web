@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const ProductsController = require('../Controllers/ProductsController');
+const { protect, restrictToAdmin } = require('../Middleware/auth');
 
 router
   .route('/')
-  .post(ProductsController.createNewProduct)
-  .delete(ProductsController.deleteProduct)
+  .post(protect, restrictToAdmin, ProductsController.createNewProduct)
+  .delete(protect, restrictToAdmin, ProductsController.deleteProduct)
   .get(ProductsController.getAllProducts);
 
 router
@@ -14,11 +15,11 @@ router
 
 router  
   .route('/import')
-  .post(ProductsController.importAllProductsFromApi);
+  .post(protect, restrictToAdmin, ProductsController.importAllProductsFromApi);
 
 router
   .route('/:productId')
   .get(ProductsController.getProduct)
-  .patch(ProductsController.updateProduct)
+  .patch(protect, restrictToAdmin, ProductsController.updateProduct)
 
 module.exports = router;

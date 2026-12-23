@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import api from '../Utills/api';
 import { Link } from 'react-router-dom';
 import '../CssStyling/Products.css';
 import Nav from '../Components/SearchNav';
@@ -17,30 +18,15 @@ const Products = () => {
 
   const fetchAndUpdateProducts = async () => {
     setIsLoading(true);
-    if (localStorage.getItem('dataImported') !== 'true') {
-      try {
-        const apiResponse = await axios.get('https://dummyjson.com/products?limit=1000');
-        const productsFromApi = apiResponse.data.products;
-
-        const cleanedProducts = productsFromApi.map(product => ({
-          ...product,
-          images: product.images.map(image => image.replace(/[\[\]"]/g, ''))
-        }));
-
-        await axios.post('http://localhost:5001/api/products/import', cleanedProducts);
-        localStorage.setItem('dataImported', 'true');
-      } catch (err) {
-        console.error('Fetch error:', err);
-        showAlert('error', 'Failed to fetch and import products.');
-        setError('Failed to load products. Please try again later.');
-        setIsLoading(false);
-        return;
-      }
-    } else {
-      console.log('Data already imported. Fetching existing products...');
-    }
     try {
-      const productsResponse = await axios.get('http://localhost:5001/api/products');
+      let productsResponse = await api.get('/products');
+
+      // First run only: an admin fills an empty store with demo products.
+      if (productsResponse.data.length === 0 && localStorage.getItem('isAdmin') === 'true') {
+        const apiResponse = await axios.get('https://dummyjson.com/products?limit=1000');
+        await api.post('/products/import', apiResponse.data.products);
+        productsResponse = await api.get('/products');
+      }
       setProducts(productsResponse.data);
     } catch (err) {
       console.error('Fetch error:', err);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Input from '../Components/Input'; 
 import '../CssStyling/New.css';
-import axios from 'axios';
+import api from '../Utills/api';
 import {showAlert} from '../Utills/showAlert';
 
 function Edit() {
@@ -13,7 +13,7 @@ function Edit() {
     useEffect(() => {
         const fetchProduct = async () => {
             try {
-                const response = await axios.get(`http://localhost:5001/api/products/${productId}`);
+                const response = await api.get(`/products/${productId}`);
                 const data = response.data;
                 setProduct(data);
             } catch (error) {
@@ -36,11 +36,7 @@ function Edit() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await axios.patch(`http://localhost:5001/api/products/${productId}`, product, {
-                headers: {
-                    'Content-Type': 'application/json',
-                }
-            });
+            await api.patch(`/products/${productId}`, product);
             showAlert('success','Product updated successfully.');
             navigate('/products');
         } catch (error) {

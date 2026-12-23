@@ -31,7 +31,7 @@ function Login() {
             localStorage.setItem('userId', user._id); 
             localStorage.setItem('user', user.email);
 
-            const isAdmin = user.email === "nahmuka2@gmail.com";
+            const isAdmin = user.role === 'admin';
             localStorage.setItem('isAdmin', isAdmin);
             localStorage.setItem("loggedIn", true);
 
